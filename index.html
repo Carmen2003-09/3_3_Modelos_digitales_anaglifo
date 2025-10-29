@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+	<head>
+		<title>Modelo 3D Arissa - Efecto Anaglifo</title>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<!-- Bootstrap CSS -->
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+		<!-- Font Awesome -->
+		<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+		<link type="text/css" rel="stylesheet" href="css/main.css">
+		<style>
+			body {
+				background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+				min-height: 100vh;
+				font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			}
+			.model-container {
+				height: 60vh;
+				min-height: 500px;
+				max-height: 600px;
+				width: 100%;
+				border-radius: 15px;
+				overflow: hidden;
+				box-shadow: 0 10px 30px rgba(255,0,0,0.2), 0 0 0 2px rgba(0,255,255,0.3);
+				border: 3px solid #ffffff;
+				position: relative;
+			}
+			
+			.controls-info-right {
+				height: 60vh;
+				min-height: 500px;
+				max-height: 600px;
+				background: linear-gradient(135deg, rgba(255,0,0,0.05), rgba(0,255,255,0.05));
+				border: 2px solid rgba(255,0,0,0.2);
+				border-radius: 15px;
+				padding: 20px;
+				overflow-y: auto;
+			}
+			.card {
+				border: 3px solid #ffffff;
+				border-radius: 20px;
+				box-shadow: 0 15px 35px rgba(255,0,0,0.1), 0 0 0 1px rgba(0,255,255,0.2);
+				backdrop-filter: blur(10px);
+				background: rgba(255,255,255,0.98);
+			}
+			.card-header {
+				background: linear-gradient(45deg, #ff0000, #00ffff);
+				color: white;
+				border-radius: 20px 20px 0 0 !important;
+				border: none;
+				text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+			}
+			.controls-info {
+				background: linear-gradient(135deg, rgba(255,0,0,0.05), rgba(0,255,255,0.05));
+				border: 2px solid rgba(255,0,0,0.2);
+				border-radius: 10px;
+				padding: 20px;
+				margin-top: 20px;
+				font-size: 16px;
+			}
+			.text-primary {
+				color: #ff0000 !important;
+			}
+			.btn-primary {
+				background: linear-gradient(45deg, #ff0000, #00ffff);
+				border: none;
+			}
+			.btn-primary:hover {
+				background: linear-gradient(45deg, #cc0000, #00cccc);
+			}
+			.anaglyph-text {
+				background: linear-gradient(45deg, #ff0000, #00ffff);
+				-webkit-background-clip: text;
+				-webkit-text-fill-color: transparent;
+				background-clip: text;
+				font-weight: bold;
+			}
+			
+			/* Mejoras para el nuevo layout de dos columnas */
+			@media (min-width: 1200px) {
+				.model-container {
+					height: 55vh;
+					max-height: 500px;
+				}
+			}
+			
+			@media (min-width: 1600px) {
+				.model-container {
+					height: 60vh;
+					max-height: 550px;
+				}
+			}
+			
+			/* Optimización específica para zoom 100% con layout de dos columnas */
+			@media (min-width: 1920px) {
+				.model-container {
+					height: 50vh;
+					max-height: 500px;
+				}
+				.controls-info {
+					font-size: 18px;
+				}
+				.controls-info p {
+					font-size: 1.2rem !important;
+				}
+			}
+			
+			/* Estilos para el lado derecho */
+			.side-info {
+				background: linear-gradient(135deg, rgba(255,0,0,0.02), rgba(0,255,255,0.02));
+				border-radius: 15px;
+				padding: 2rem;
+			}
+			
+			/* Estilos para controles del lado derecho */
+			.controls-info-right {
+				background: linear-gradient(135deg, rgba(255,0,0,0.05), rgba(0,255,255,0.05));
+				border: 2px solid rgba(255,0,0,0.2);
+				border-radius: 15px;
+				padding: 20px;
+				height: 100%;
+				min-height: 500px;
+			}
+			
+			.control-section {
+				background: rgba(255,255,255,0.1);
+				padding: 12px;
+				border-radius: 10px;
+				border-left: 4px solid #ff0000;
+			}
+			
+			.control-title {
+				color: #ff0000;
+				font-weight: bold;
+				font-size: 1.1rem;
+				margin-bottom: 10px;
+			}
+			
+			.control-text {
+				font-size: 1rem;
+				margin-bottom: 8px;
+				color: #333;
+			}
+			
+			.programmer-info {
+				background: linear-gradient(135deg, rgba(255,0,0,0.1), rgba(0,255,255,0.1));
+				padding: 20px;
+				border-radius: 15px;
+				border: 2px solid rgba(255,0,0,0.3);
+			}
+			
+			.programmer-title {
+				color: #ff0000;
+				font-weight: bold;
+				font-size: 1.2rem;
+			}
+			
+			.programmer-name {
+				color: #333;
+				font-weight: bold;
+				font-size: 1.4rem;
+				margin: 10px 0;
+			}
+			
+			.programmer-details {
+				color: #666;
+				font-size: 0.95rem;
+				margin: 5px 0;
+			}
+			
+			/* Estilos para el modal de pantalla completa */
+			.fullscreen-modal {
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100vw;
+				height: 100vh;
+				background: rgba(0, 0, 0, 0.95);
+				z-index: 9999;
+				display: none;
+				justify-content: center;
+				align-items: center;
+			}
+			
+			.fullscreen-container {
+				width: 95vw;
+				height: 95vh;
+				position: relative;
+				border-radius: 15px;
+				overflow: hidden;
+				box-shadow: 0 0 50px rgba(255,0,0,0.5);
+			}
+			
+			.fullscreen-close {
+				position: absolute;
+				top: 20px;
+				right: 20px;
+				z-index: 10000;
+				background: rgba(255,0,0,0.8);
+				color: white;
+				border: none;
+				padding: 15px 25px;
+				border-radius: 25px;
+				font-size: 1.1rem;
+				font-weight: bold;
+				cursor: pointer;
+				transition: all 0.3s ease;
+			}
+			
+			.fullscreen-close:hover {
+				background: rgba(255,0,0,1);
+				transform: scale(1.05);
+			}
+			
+			.fullscreen-hint {
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				background: rgba(0,0,0,0.7);
+				color: white;
+				padding: 20px;
+				border-radius: 15px;
+				text-align: center;
+				opacity: 0;
+				transition: opacity 0.3s ease;
+				pointer-events: none;
+			}
+			
+			.model-container:hover .fullscreen-hint {
+				opacity: 1;
+			}
+			
+			.programmer-card {
+				background: linear-gradient(135deg, rgba(255,0,0,0.1), rgba(0,255,255,0.1));
+				padding: 20px;
+				border-radius: 15px;
+				border: 2px solid rgba(255,0,0,0.3);
+			}
+		</style>
+	</head>
+	<body>
+		<div class="container-fluid py-4">
+			<div class="row justify-content-center">
+				<div class="col-12">
+					<div class="card">
+						<div class="card-header text-center">
+							<h1 class="mb-0" style="font-size: 2.5rem;">
+								<i class="fas fa-cube me-2"></i>
+								<span class="anaglyph-text">Modelo 3D Arissa - Efecto Anaglifo</span>
+							</h1>
+							<p class="mb-0 mt-2 opacity-75" style="font-size: 1.2rem;">Visualización estereoscópica con Three.js</p>
+						</div>
+						<div class="card-body p-4">
+							<div class="row">
+								<!-- Lado izquierdo - Solo el personaje 3D -->
+								<div class="col-lg-8">
+									<!-- Cuadro del personaje 3D (clickeable) -->
+									<div class="model-container mb-4" id="model-container" style="cursor: pointer;" title="Haz clic para visualización completa">
+										<!-- El modelo 3D se renderizará aquí -->
+										<div class="fullscreen-hint">
+											<i class="fas fa-expand-arrows-alt" style="font-size: 2rem; margin-bottom: 10px;"></i>
+											<p style="margin: 0; font-size: 1.1rem; font-weight: bold;">Click para pantalla completa</p>
+										</div>
+									</div>
+								</div>
+								
+								<!-- Lado derecho - Controles e información -->
+								<div class="col-lg-4">
+									<div class="controls-info-right">
+										<h4 class="mb-3" style="font-size: 1.5rem;">
+											<i class="fas fa-keyboard me-2"></i>
+											<span class="anaglyph-text">Controles</span>
+										</h4>
+										
+										<!-- Controles de interacción -->
+										<div class="control-section mb-3">
+											<h6 class="control-title" style="font-size: 1rem;">
+												<i class="fas fa-mouse me-1"></i>Interacción
+											</h6>
+											<p class="control-text" style="font-size: 0.9rem;">
+												<strong>Mouse:</strong> Mueve para cambiar perspectiva
+											</p>
+										</div>
+										
+										<!-- Controles de animación -->
+										<div class="control-section mb-3">
+											<h6 class="control-title" style="font-size: 1rem;">
+												<i class="fas fa-play me-1"></i>Animaciones
+											</h6>
+											<p class="control-text" style="font-size: 0.9rem;">
+												<strong>Tecla 1:</strong> "Dismissing Gesture"
+											</p>
+											<p class="control-text" style="font-size: 0.9rem;">
+												<strong>Tecla 2:</strong> "Headbutt"
+											</p>
+										</div>
+										
+										<!-- Información del efecto 3D -->
+										<div class="control-section mb-3">
+											<h6 class="control-title" style="font-size: 1rem;">
+												<i class="fas fa-cube me-1"></i>Efecto 3D
+											</h6>
+											<p class="control-text" style="font-size: 0.9rem;">
+												<strong>Anaglifo:</strong> Estereoscópico activo
+											</p>
+											<p class="control-text" style="font-size: 0.9rem;">
+												<strong>Vista:</strong> Optimizada para gafas anaglifo
+											</p>
+										</div>
+										
+										<!-- Información del programador -->
+										<div class="programmer-info" style="padding: 15px;">
+											<div class="text-center">
+												<h6 class="programmer-title" style="font-size: 1rem;">
+													<i class="fas fa-code me-1"></i>Desarrollado por
+												</h6>
+												<h5 class="programmer-name" style="font-size: 1.2rem;">Carmen Trejo</h5>
+												<p class="programmer-details" style="font-size: 0.85rem;">
+													<i class="fas fa-graduation-cap me-1"></i>
+													Estudiante de Programación
+												</p>
+												<p class="programmer-details" style="font-size: 0.85rem;">
+													<i class="fas fa-calendar me-1"></i>
+													Ambientes Virtuales - Tema 3
+												</p>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Modal de pantalla completa para el personaje 3D -->
+		<div id="fullscreenModal" class="fullscreen-modal">
+			<div class="fullscreen-container" id="fullscreenContainer">
+				<button class="fullscreen-close" onclick="closeFullscreen()">
+					<i class="fas fa-times me-2"></i>Salir de Visualización
+				</button>
+			</div>
+		</div>
+
+		<script type="importmap">
+			{
+				"imports": {
+					"three": "./build/three.module.js",
+					"three/addons/": "./jsm/"
+				}
+			}
+		</script>
+
+		<script type="module">
+
+			import * as THREE from 'three';
+
+			import { AnaglyphEffect } from 'three/addons/effects/AnaglyphEffect.js';
+			import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+
+			let container, camera, scene, renderer, effect;
+			let character, mixer, clock;
+			let currentAnimation = null;
+			let animations = {}; // Objeto para almacenar todas las animaciones
+
+			// Variables para el modal de pantalla completa
+			let fullscreenContainer, fullscreenCamera, fullscreenScene, fullscreenRenderer, fullscreenEffect;
+			let fullscreenCharacter, fullscreenMixer, fullscreenClock;
+			let fullscreenCurrentAnimation = null;
+			let fullscreenAnimations = {};
+
+			let mouseX = 0;
+			let mouseY = 0;
+			let isMouseInsideContainer = false;
+
+			let windowHalfX = window.innerWidth / 2;
+			let windowHalfY = window.innerHeight / 2;
+
+			document.addEventListener( 'mousemove', onDocumentMouseMove );
+			document.addEventListener( 'keydown', onKeyDown );
+
+			init();
+
+			// Event listeners para el contenedor del modelo
+			const modelContainer = document.getElementById('model-container');
+			modelContainer.addEventListener('click', openFullscreenModal);
+			modelContainer.addEventListener('mouseenter', onMouseEnterContainer);
+			modelContainer.addEventListener('mouseleave', onMouseLeaveContainer);
+
+			function init() {
+
+				container = document.getElementById( 'model-container' );
+
+				camera = new THREE.PerspectiveCamera( 45, window.innerWidth / window.innerHeight, 0.01, 100 );
+				camera.position.set( 0, 0.2, 5.8 ); // Posición ajustada para mostrar de pies a cabeza
+
+				scene = new THREE.Scene();
+				scene.background = new THREE.Color( 0xFFFFFF ); // Fondo blanco
+
+				// Crear plano cuadriculado
+				createGridPlane();
+
+				// Configurar iluminación
+				setupLighting();
+
+				// Cargar el personaje FBX
+				loadCharacter();
+
+				//
+
+				renderer = new THREE.WebGLRenderer( { 
+					antialias: true,
+					alpha: true,
+					powerPreference: "high-performance"
+				} );
+				renderer.setPixelRatio( Math.min(window.devicePixelRatio, 2) ); // Limitar a 2x para mejor rendimiento
+				renderer.setAnimationLoop( animate );
+				renderer.shadowMap.enabled = true;
+				renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+				renderer.outputColorSpace = THREE.SRGBColorSpace;
+				renderer.toneMapping = THREE.ACESFilmicToneMapping;
+				renderer.toneMappingExposure = 1.2; // Exposición normal
+				container.appendChild( renderer.domElement );
+
+				// Obtener las dimensiones del contenedor del card
+				const containerRect = container.getBoundingClientRect();
+				const width = containerRect.width || window.innerWidth;
+				const height = containerRect.height || window.innerHeight * 0.7;
+
+				renderer.setSize( width, height );
+				camera.aspect = width / height;
+				camera.updateProjectionMatrix();
+
+				effect = new AnaglyphEffect( renderer );
+				effect.setSize( width, height );
+				
+				// Configurar disparidad negativa optimizada para efecto anaglifo perfecto
+				effect.separation = -0.25; // Disparidad negativa intensa para colores anaglifo perfectos
+				effect.targetDistance = 0.02; // Distancia optimizada para efecto pop-out perfecto
+
+				//
+
+				window.addEventListener( 'resize', onWindowResize );
+
+			}
+
+			function createGridPlane() {
+				const gridHelper = new THREE.GridHelper( 20, 20, 0x666666, 0x666666 );
+				gridHelper.position.y = -1;
+				scene.add( gridHelper );
+
+				// Crear un plano sólido debajo del grid
+				const planeGeometry = new THREE.PlaneGeometry( 20, 20 );
+				const planeMaterial = new THREE.MeshLambertMaterial( { 
+					color: 0xf0f0f0,
+					transparent: true,
+					opacity: 0.9
+				} );
+				const plane = new THREE.Mesh( planeGeometry, planeMaterial );
+				plane.rotation.x = -Math.PI / 2;
+				plane.position.y = -1;
+				plane.receiveShadow = true;
+				scene.add( plane );
+			}
+
+			function setupLighting() {
+				// Luz ambiental más intensa para iluminar la cara
+				const ambientLight = new THREE.AmbientLight( 0x404040, 1.2 );
+				scene.add( ambientLight );
+
+				// Luz direccional principal más intensa
+				const directionalLight = new THREE.DirectionalLight( 0xffffff, 2.0 );
+				directionalLight.position.set( 3, 6, 4 );
+				directionalLight.castShadow = true;
+				directionalLight.shadow.mapSize.width = 4096;
+				directionalLight.shadow.mapSize.height = 4096;
+				directionalLight.shadow.camera.near = 0.5;
+				directionalLight.shadow.camera.far = 50;
+				directionalLight.shadow.camera.left = -10;
+				directionalLight.shadow.camera.right = 10;
+				directionalLight.shadow.camera.top = 10;
+				directionalLight.shadow.camera.bottom = -10;
+				scene.add( directionalLight );
+
+				// Luz puntual frontal muy intensa para iluminar la cara
+				const pointLight1 = new THREE.PointLight( 0xffffff, 1.5, 100 );
+				pointLight1.position.set( 0, 1.5, 3 );
+				scene.add( pointLight1 );
+				
+				// Luz puntual lateral izquierda
+				const pointLight2 = new THREE.PointLight( 0xffffff, 0.8, 100 );
+				pointLight2.position.set( -3, 2, 2 );
+				scene.add( pointLight2 );
+				
+				// Luz puntual lateral derecha
+				const pointLight3 = new THREE.PointLight( 0xffffff, 0.8, 100 );
+				pointLight3.position.set( 3, 2, 2 );
+				scene.add( pointLight3 );
+				
+				// Luz de relleno más intensa
+				const fillLight = new THREE.DirectionalLight( 0xffffff, 0.6 );
+				fillLight.position.set( -4, 4, -4 );
+				scene.add( fillLight );
+				
+				// Luz específica para la cara desde arriba
+				const faceLight = new THREE.DirectionalLight( 0xffffff, 0.8 );
+				faceLight.position.set( 0, 8, 2 );
+				scene.add( faceLight );
+			}
+
+			function loadCharacter() {
+				const loader = new FBXLoader();
+				
+				// Cargar el personaje principal
+				loader.load( 'personaje/Arissa.fbx', function ( fbx ) {
+					character = fbx;
+					
+					// Configurar sombras - mantener colores originales del personaje
+					character.traverse( function ( child ) {
+						if ( child.isMesh ) {
+							child.castShadow = true;
+							child.receiveShadow = true;
+						}
+					} );
+
+					// Escalar y posicionar el personaje - ajustado para mostrar de pies a cabeza
+					character.scale.setScalar( 0.018 ); // Escala ajustada para mostrar completo de pies a cabeza
+					character.position.set( 0, -1, 0 ); // Posición ajustada para que toque el piso cuadriculado
+
+					scene.add( character );
+
+					// Cargar la animación después de cargar el personaje
+					loadAnimation();
+
+					console.log( 'Personaje cargado exitosamente' );
+				}, function ( progress ) {
+					console.log( 'Progreso de carga del personaje: ' + ( progress.loaded / progress.total * 100 ) + '%' );
+				}, function ( error ) {
+					console.error( 'Error al cargar el personaje:', error );
+				} );
+			}
+
+			function loadAnimation() {
+				const loader = new FBXLoader();
+				
+				// Configurar el mixer de animaciones
+				mixer = new THREE.AnimationMixer( character );
+				clock = new THREE.Clock();
+
+				// Cargar animación "Dismissing Gesture"
+				loader.load( 'personaje/animaciones/Dismissing Gesture.fbx', function ( fbx ) {
+					if ( fbx.animations.length > 0 ) {
+						const animation = fbx.animations[ 0 ];
+						animations['dismissing'] = mixer.clipAction( animation );
+						animations['dismissing'].setLoop( THREE.LoopRepeat );
+						
+						// Reproducir esta animación por defecto
+						currentAnimation = animations['dismissing'];
+						currentAnimation.play();
+
+						console.log( 'Animación "Dismissing Gesture" cargada' );
+					}
+				}, function ( progress ) {
+					console.log( 'Progreso de carga Dismissing Gesture: ' + ( progress.loaded / progress.total * 100 ) + '%' );
+				}, function ( error ) {
+					console.error( 'Error al cargar Dismissing Gesture:', error );
+				} );
+
+				// Cargar animación "Headbutt"
+				loader.load( 'personaje/animaciones/Headbutt.fbx', function ( fbx ) {
+					if ( fbx.animations.length > 0 ) {
+						const animation = fbx.animations[ 0 ];
+						animations['headbutt'] = mixer.clipAction( animation );
+						animations['headbutt'].setLoop( THREE.LoopRepeat ); // Continuo como la otra
+						
+						console.log( 'Animación "Headbutt" cargada' );
+					}
+				}, function ( progress ) {
+					console.log( 'Progreso de carga Headbutt: ' + ( progress.loaded / progress.total * 100 ) + '%' );
+				}, function ( error ) {
+					console.error( 'Error al cargar Headbutt:', error );
+				} );
+			}
+
+			function onWindowResize() {
+
+				windowHalfX = window.innerWidth / 2;
+				windowHalfY = window.innerHeight / 2;
+
+				// Obtener las nuevas dimensiones del contenedor del card
+				const containerRect = container.getBoundingClientRect();
+				const width = containerRect.width || window.innerWidth;
+				const height = containerRect.height || window.innerHeight * 0.7;
+
+				camera.aspect = width / height;
+				camera.updateProjectionMatrix();
+
+				renderer.setSize( width, height );
+				effect.setSize( width, height );
+				
+				// Reconfigurar disparidad negativa optimizada después del redimensionamiento
+				effect.separation = -0.25;
+				effect.targetDistance = 0.02;
+
+			}
+
+			function onDocumentMouseMove( event ) {
+				// Actualizar la posición del mouse siempre (para modal y vista normal)
+				mouseX = ( event.clientX - windowHalfX ) / 150; // Sensibilidad reducida para pantallas grandes
+				mouseY = ( event.clientY - windowHalfY ) / 150;
+			}
+
+			function onMouseEnterContainer() {
+				isMouseInsideContainer = true;
+			}
+
+			function onMouseLeaveContainer() {
+				isMouseInsideContainer = false;
+				// No resetear la posición del mouse para mantener el control en el modal
+			}
+
+			function onKeyDown( event ) {
+				switch( event.key ) {
+					case '2':
+						playHeadbuttAnimation();
+						break;
+					case '1':
+						playDismissingAnimation();
+						break;
+				}
+			}
+
+			function playHeadbuttAnimation() {
+				if ( animations['headbutt'] ) {
+					// Detener animación actual
+					if ( currentAnimation ) {
+						currentAnimation.stop();
+					}
+					
+					// Reproducir headbutt de forma continua
+					currentAnimation = animations['headbutt'];
+					currentAnimation.reset();
+					currentAnimation.play();
+					
+					console.log( 'Reproduciendo animación Headbutt (continuo)' );
+				}
+			}
+
+			function playDismissingAnimation() {
+				if ( animations['dismissing'] ) {
+					// Detener animación actual
+					if ( currentAnimation ) {
+						currentAnimation.stop();
+					}
+					
+					// Reproducir dismissing gesture de forma continua
+					currentAnimation = animations['dismissing'];
+					currentAnimation.reset();
+					currentAnimation.play();
+					
+					console.log( 'Reproduciendo animación Dismissing Gesture (continuo)' );
+				}
+			}
+
+			//
+
+			function animate() {
+
+				render();
+
+			}
+
+			function render() {
+
+				const timer = 0.0001 * Date.now();
+
+				// Control de cámara con mouse - solo si el mouse está dentro del contenedor
+				if ( isMouseInsideContainer ) {
+					camera.position.x += ( mouseX * 2 - camera.position.x ) * .05;
+					camera.position.y += ( - mouseY * 2 - camera.position.y ) * .05;
+				}
+
+				// Mantener la cámara mirando hacia el centro donde está el personaje
+				camera.lookAt( 0, 0, 0 );
+
+				// Actualizar animaciones del personaje si existen
+				if ( mixer ) {
+					mixer.update( clock.getDelta() );
+				}
+
+				effect.render( scene, camera );
+
+			}
+
+			// Funciones para el modal de pantalla completa
+			function openFullscreenModal() {
+				const modal = document.getElementById('fullscreenModal');
+				modal.style.display = 'flex';
+				
+				// Pequeño delay para asegurar que el modal esté visible
+				setTimeout(() => {
+					initFullscreenScene();
+				}, 100);
+			}
+
+			function closeFullscreen() {
+				const modal = document.getElementById('fullscreenModal');
+				modal.style.display = 'none';
+				
+				// Limpiar la escena de pantalla completa
+				cleanupFullscreenScene();
+			}
+
+			function initFullscreenScene() {
+				// Limpiar escena anterior si existe
+				cleanupFullscreenScene();
+				
+				fullscreenContainer = document.getElementById('fullscreenContainer');
+				
+				// Crear cámara para pantalla completa - ajustada para mostrar de pies a cabeza
+				fullscreenCamera = new THREE.PerspectiveCamera( 45, window.innerWidth / window.innerHeight, 0.01, 100 );
+				fullscreenCamera.position.set( 0, 0.5, 7.2 ); // Posición ajustada para mostrar completo de pies a cabeza
+				
+				fullscreenScene = new THREE.Scene();
+				fullscreenScene.background = new THREE.Color( 0xFFFFFF ); // Fondo blanco para pantalla completa
+				
+				// Crear plano cuadriculado para pantalla completa
+				createFullscreenGridPlane();
+				
+				// Configurar iluminación para pantalla completa
+				setupFullscreenLighting();
+				
+				// Clonar el personaje para pantalla completa
+				if (character) {
+					fullscreenCharacter = character.clone();
+					
+					// Configurar sombras - mantener colores originales del personaje
+					fullscreenCharacter.traverse( function ( child ) {
+						if ( child.isMesh ) {
+							child.castShadow = true;
+							child.receiveShadow = true;
+						}
+					} );
+					
+					// Escalar y posicionar el personaje
+					fullscreenCharacter.scale.setScalar( 0.022 ); // Escala ajustada para pantalla completa de pies a cabeza
+					fullscreenCharacter.position.set( 0, -1, 0 ); // Posición ajustada para que toque el piso cuadriculado
+					
+					fullscreenScene.add( fullscreenCharacter );
+					
+					// Configurar animaciones para pantalla completa
+					setupFullscreenAnimations();
+				}
+				
+				// Crear renderer para pantalla completa
+				fullscreenRenderer = new THREE.WebGLRenderer( { 
+					antialias: true,
+					alpha: true,
+					powerPreference: "high-performance"
+				} );
+				fullscreenRenderer.setPixelRatio( Math.min(window.devicePixelRatio, 2) );
+				fullscreenRenderer.shadowMap.enabled = true;
+				fullscreenRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+				fullscreenRenderer.outputColorSpace = THREE.SRGBColorSpace;
+				fullscreenRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+				fullscreenRenderer.toneMappingExposure = 1.2; // Exposición normal
+				
+				const width = fullscreenContainer.clientWidth;
+				const height = fullscreenContainer.clientHeight;
+				
+				fullscreenRenderer.setSize( width, height );
+				fullscreenCamera.aspect = width / height;
+				fullscreenCamera.updateProjectionMatrix();
+				
+				fullscreenContainer.appendChild( fullscreenRenderer.domElement );
+				
+				// Crear efecto anaglifo para pantalla completa con disparidad negativa optimizada
+				fullscreenEffect = new AnaglyphEffect( fullscreenRenderer );
+				fullscreenEffect.setSize( width, height );
+				fullscreenEffect.separation = -0.30; // Disparidad negativa intensa para pantalla completa
+				fullscreenEffect.targetDistance = 0.015; // Distancia optimizada para efecto pop-out perfecto
+				
+				// Iniciar animación de pantalla completa
+				animateFullscreen();
+			}
+
+			function createFullscreenGridPlane() {
+				const gridHelper = new THREE.GridHelper( 30, 30, 0x666666, 0x666666 );
+				gridHelper.position.y = -1;
+				fullscreenScene.add( gridHelper );
+
+				const planeGeometry = new THREE.PlaneGeometry( 30, 30 );
+				const planeMaterial = new THREE.MeshLambertMaterial( { 
+					color: 0x1a1a1a,
+					transparent: true,
+					opacity: 0.8
+				} );
+				const plane = new THREE.Mesh( planeGeometry, planeMaterial );
+				plane.rotation.x = -Math.PI / 2;
+				plane.position.y = -1;
+				plane.receiveShadow = true;
+				fullscreenScene.add( plane );
+			}
+
+			function setupFullscreenLighting() {
+				// Luz ambiental más intensa para iluminar la cara
+				const ambientLight = new THREE.AmbientLight( 0x404040, 1.2 );
+				fullscreenScene.add( ambientLight );
+
+				// Luz direccional principal más intensa
+				const directionalLight = new THREE.DirectionalLight( 0xffffff, 2.5 );
+				directionalLight.position.set( 6, 10, 6 );
+				directionalLight.castShadow = true;
+				directionalLight.shadow.mapSize.width = 4096;
+				directionalLight.shadow.mapSize.height = 4096;
+				directionalLight.shadow.camera.near = 0.5;
+				directionalLight.shadow.camera.far = 100;
+				directionalLight.shadow.camera.left = -20;
+				directionalLight.shadow.camera.right = 20;
+				directionalLight.shadow.camera.top = 20;
+				directionalLight.shadow.camera.bottom = -20;
+				fullscreenScene.add( directionalLight );
+
+				// Luz puntual frontal muy intensa para iluminar la cara
+				const pointLight1 = new THREE.PointLight( 0xffffff, 2.0, 100 );
+				pointLight1.position.set( 0, 2, 5 );
+				fullscreenScene.add( pointLight1 );
+				
+				// Luz puntual lateral izquierda
+				const pointLight2 = new THREE.PointLight( 0xffffff, 1.0, 100 );
+				pointLight2.position.set( -5, 3, 3 );
+				fullscreenScene.add( pointLight2 );
+				
+				// Luz puntual lateral derecha
+				const pointLight3 = new THREE.PointLight( 0xffffff, 1.0, 100 );
+				pointLight3.position.set( 5, 3, 3 );
+				fullscreenScene.add( pointLight3 );
+
+				// Luz de relleno más intensa
+				const fillLight = new THREE.DirectionalLight( 0xffffff, 0.8 );
+				fillLight.position.set( -6, 6, -6 );
+				fullscreenScene.add( fillLight );
+				
+				// Luz específica para la cara desde arriba
+				const faceLight = new THREE.DirectionalLight( 0xffffff, 1.0 );
+				faceLight.position.set( 0, 12, 3 );
+				fullscreenScene.add( faceLight );
+			}
+
+			function setupFullscreenAnimations() {
+				if (fullscreenCharacter) {
+					fullscreenMixer = new THREE.AnimationMixer( fullscreenCharacter );
+					fullscreenClock = new THREE.Clock();
+					
+					// Copiar animaciones existentes
+					if (animations['dismissing']) {
+						fullscreenAnimations['dismissing'] = fullscreenMixer.clipAction( animations['dismissing'].getClip() );
+						fullscreenAnimations['dismissing'].setLoop( THREE.LoopRepeat );
+					}
+					
+					if (animations['headbutt']) {
+						fullscreenAnimations['headbutt'] = fullscreenMixer.clipAction( animations['headbutt'].getClip() );
+						fullscreenAnimations['headbutt'].setLoop( THREE.LoopRepeat );
+					}
+					
+					// Reproducir la animación actual
+					if (currentAnimation) {
+						const clipName = currentAnimation.getClip().name;
+						if (fullscreenAnimations[clipName.toLowerCase().replace(/\s+/g, '')]) {
+							fullscreenCurrentAnimation = fullscreenAnimations[clipName.toLowerCase().replace(/\s+/g, '')];
+							fullscreenCurrentAnimation.play();
+						}
+					}
+				}
+			}
+
+			function animateFullscreen() {
+				requestAnimationFrame( animateFullscreen );
+				
+				// Control de cámara con mouse para pantalla completa - siempre activo
+				fullscreenCamera.position.x += ( mouseX * 4 - fullscreenCamera.position.x ) * .04;
+				fullscreenCamera.position.y += ( - mouseY * 4 - fullscreenCamera.position.y ) * .04;
+				
+				// Mantener la cámara mirando hacia el centro
+				fullscreenCamera.lookAt( 0, 0, 0 );
+				
+				// Actualizar animaciones
+				if ( fullscreenMixer ) {
+					fullscreenMixer.update( fullscreenClock.getDelta() );
+				}
+				
+				fullscreenEffect.render( fullscreenScene, fullscreenCamera );
+			}
+
+			function cleanupFullscreenScene() {
+				if (fullscreenRenderer) {
+					fullscreenRenderer.dispose();
+					if (fullscreenContainer && fullscreenRenderer.domElement && fullscreenContainer.contains(fullscreenRenderer.domElement)) {
+						fullscreenContainer.removeChild(fullscreenRenderer.domElement);
+					}
+				}
+				
+				// Limpiar variables
+				fullscreenRenderer = null;
+				fullscreenCamera = null;
+				fullscreenScene = null;
+				fullscreenEffect = null;
+				fullscreenCharacter = null;
+				fullscreenMixer = null;
+				fullscreenClock = null;
+				fullscreenCurrentAnimation = null;
+				fullscreenAnimations = {};
+			}
+
+			// Funciones globales para los botones
+			window.openFullscreen = openFullscreenModal;
+			window.closeFullscreen = closeFullscreen;
+
+		</script>
+
+		<!-- Bootstrap JS -->
+		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+	</body>
+</html>
